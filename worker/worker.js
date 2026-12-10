@@ -1,4 +1,4 @@
-// futebol.brunotropolis.com.br: serve as telas e fala com o Supabase (tabelas fut_*, fechadas).
+// futebasmaroto.com.br: serve as telas e fala com o Supabase (tabelas fut_*, fechadas).
 // /admin e /admin/api ficam atrás do Cloudflare Access, e o token é conferido de novo aqui dentro.
 // O que é público (/api) nunca devolve telefone nem nível.
 import { proximaTerca, dividir, resumo, inicio, corte, fim, fechaVoto, votando } from "./regras.js";
@@ -160,7 +160,8 @@ export default {
   async fetch(req, env) {
     const u = new URL(req.url), c = u.pathname.length > 1 ? u.pathname.replace(/\/+$/, "") : "/";
     try {
-      if (u.protocol === "http:") return Response.redirect("https://" + u.host + u.pathname + u.search, 301);
+      // endereço antigo (futebol.brunotropolis.com.br), www e http vão pro oficial
+      if (env.HOST && (u.host !== env.HOST || u.protocol === "http:")) return Response.redirect("https://" + env.HOST + u.pathname + u.search, 301);
       const eAdmin = c === "/admin" || c.startsWith("/admin/");
       if (eAdmin && !(await admin(req, env))) return new Response("Só com login.", { status: 403, headers: SEG });
       const m = c.match(/^(\/admin)?\/api\/([a-z]+)$/);

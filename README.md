@@ -1,5 +1,5 @@
 # Futebol de Terça
-App da pelada: https://futebol.brunotropolis.com.br (Cloudflare Worker `futebol-terca` + Supabase `public.fut_*`).
+App da pelada: https://futebasmaroto.com.br (Cloudflare Worker `futebol-terca` + Supabase `public.fut_*`).
 
 - `worker/` servidor e regras · `web/` telas · `sql/` banco
 - Testar regras: `node teste.mjs` · Testar local: `node dev.mjs` · Publicar: `node deploy.mjs worker`
