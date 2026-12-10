@@ -15,7 +15,7 @@ const acao = {
   async access() { // login do /admin: só o Bruno, código por e-mail
     const T = E.CLOUDFLARE_API_TOKEN, dom = HOST + "/admin";
     let app = (await cf(T, "GET", A + "/access/apps")).find((a) => a.name === "Futebol de Terça (admin)");
-    if (app && app.domain !== dom) app = await cf(T, "PUT", `${A}/access/apps/${app.id}`, { name: app.name, domain: dom, type: app.type, session_duration: app.session_duration, app_launcher_visible: false, auto_redirect_to_identity: true, allowed_idps: app.allowed_idps, policies: app.policies.map((x, i) => ({ id: x.id, precedence: i + 1 })) });
+    if (app) app = await cf(T, "PUT", `${A}/access/apps/${app.id}`, { name: app.name, domain: dom, destinations: [dom, "futebol.brunotropolis.com.br/admin"].map((uri) => ({ type: "public", uri })), type: app.type, session_duration: app.session_duration, app_launcher_visible: false, auto_redirect_to_identity: true, allowed_idps: app.allowed_idps, policies: app.policies.map((x, i) => ({ id: x.id, precedence: i + 1 })) });
     if (!app) {
       const otp = (await cf(T, "GET", A + "/access/identity_providers")).find((i) => i.type === "onetimepin").id;
       app = await cf(T, "POST", A + "/access/apps", { name: "Futebol de Terça (admin)", domain: dom, type: "self_hosted", session_duration: "720h", app_launcher_visible: false, auto_redirect_to_identity: true, allowed_idps: [otp] });
@@ -32,7 +32,7 @@ const acao = {
     await cf(T, "PUT", `${A}/workers/scripts/${S}`, fd); console.log("worker ok");
     await cf(T, "POST", `${A}/workers/scripts/${S}/subdomain`, { enabled: false });
   },
-  // O endereço antigo (futebol.brunotropolis.com.br) chega pela rota no painel da Cloudflare e é redirecionado pelo Worker.
+  // O endereço antigo (futebol.brunotropolis.com.br) chega pela rota no painel da Cloudflare e abre o app direto (reserva).
   async dominio() {
     const T = E.CLOUDFLARE_WORKERS_TOKEN, zona = (await cf(T, "GET", "/zones?name=" + HOST))[0].id;
     for (const h of [HOST, "www." + HOST]) console.log("dominio ok", (await cf(T, "PUT", A + "/workers/domains", { hostname: h, service: S, zone_id: zona, environment: "production" })).hostname);

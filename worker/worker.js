@@ -160,8 +160,8 @@ export default {
   async fetch(req, env) {
     const u = new URL(req.url), c = u.pathname.length > 1 ? u.pathname.replace(/\/+$/, "") : "/";
     try {
-      // endereço antigo (futebol.brunotropolis.com.br), www e http vão pro oficial
-      if (env.HOST && (u.host !== env.HOST || u.protocol === "http:")) return Response.redirect("https://" + env.HOST + u.pathname + u.search, 301);
+      // www e http vão pro oficial. O endereço antigo abre o app direto: serve de reserva se o DNS do novo falhar
+      if (env.HOST && (u.host.startsWith("www.") || u.protocol === "http:")) return Response.redirect("https://" + u.host.replace(/^www\./, "") + u.pathname + u.search, 301);
       const eAdmin = c === "/admin" || c.startsWith("/admin/");
       if (eAdmin && !(await admin(req, env))) return new Response("Só com login.", { status: 403, headers: SEG });
       const m = c.match(/^(\/admin)?\/api\/([a-z]+)$/);
